@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "mrerror-claude-skills",
-  "description": "MrError's opinionated workflow skills, bundled under Anvil: the Anvil governor over Superpowers (three paths, lean plans, parallel waves with spec checks), autonomous AFK mode, mockups, web audits, and two-model cross-model research.",
+  "description": "MrError's opinionated workflow skills, bundled under Anvil: the Anvil governor over Superpowers (three paths, lean plans, parallel waves with spec checks), autonomous AFK mode, mockups, product websites and logos, web audits, and two-model cross-model research.",
   "owner": {
     "name": "MrErrorSan",
     "url": "https://github.com/MrErrorSan"
@@ -10,7 +10,7 @@
     {
       "name": "anvil",
       "source": "./plugins/anvil",
-      "description": "Anvil is a workflow governor over Superpowers (three paths, lean contract plans, parallel waves with a spec check after each, one final verification). Bundles afk (unattended mode), mockups, web-audit, ticket-update, standup (daily stand-up drafts, tracker synced before posting), and cross-model (two-model research, only when you ask), plus a session-start hook for machine rules and multi-machine repo sync.",
+      "description": "Anvil is a workflow governor over Superpowers (three paths, lean contract plans, parallel waves with a spec check after each, one final verification). Bundles afk (unattended mode), mockups, web-design (product websites and logos), web-audit, ticket-update, standup (daily stand-up drafts, tracker synced before posting), and cross-model (two-model research, only when you ask), plus a session-start hook for machine rules and multi-machine repo sync.",
       "category": "workflow"
     }
   ]

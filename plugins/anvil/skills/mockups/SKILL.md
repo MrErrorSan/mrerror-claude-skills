@@ -10,7 +10,8 @@ description: >-
   It makes 2 to 4 local HTML variants that differ in one clear idea each,
   using a frontend design skill when one is available and its own rules for
   layout, type, color and theme, compared side by side in rounds. Not for
-  building the real UI, and not for a change already described exactly.
+  building the real UI, not for a change already described exactly, and not
+  for a product's website, landing page, logo or app icon.
 ---
 
 # Mockups
