@@ -113,6 +113,18 @@ class LogLocationTests(unittest.TestCase):
             open(first["voice_path"], "w").close()
             self.assertEqual(run()["voice"], first["voice_path"])
 
+    def test_profile_is_null_until_setup_has_saved_one(self):
+        """A fresh install must trigger the one-time setup, and a saved profile must stop it from asking again."""
+        with tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as log:
+            run = lambda: gather.gather(root, projects_dir=os.path.join(root, "none"), with_prs=False, log_dir=log)["log"]
+            first = run()
+            self.assertIsNone(first["profile"])
+            self.assertEqual(first["profile_path"], os.path.join(os.path.abspath(log), "profile.md"))
+            open(first["profile_path"], "w").close()
+            after = run()
+            self.assertEqual(after["profile"], first["profile_path"])
+            self.assertIsNone(after["latest_report"])  # the profile is not a report
+
 
 class SessionScopeTests(unittest.TestCase):
     """A13: titles or prompts from outside the scope would leak another project's work into a report."""

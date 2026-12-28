@@ -18,10 +18,10 @@ bundle plugin — **anvil** — carries an opinionated engineering workflow on t
 | **mockups** | after brainstorming or a spec, when the interface is still unclear; you ask for mocks; or an interactive mock to show a hard problem | 2–4 local HTML variants, each testing one idea (structure, navigation, density, visual direction), with built-in rules for type, color, light/dark theme, spacing and states. Web research first when the look is unknown. Compared side by side, in rounds. |
 | **web-audit** | a page or UI was built or changed; "audit this page"; or you name a category ("check SEO", "responsiveness on 390 and 768") | By default audits only UI and UX at one target screen size, against the spec and mock (missing, different, extra). Responsiveness, accessibility, SEO, performance, technical and content are categories it adds only when asked. Uses whatever browser tooling the machine has, and asks before installing any. Ranks findings P0/P1/P2 by user harm and reports; fixes are your call. |
 | **ticket-update** | a repo whose work is tracked; "update the tickets", "break this plan into tickets" | Detects whichever tracker the project uses (asks when unsure, offers a local `docs/tickets.md` when there's none), writes tickets an agent can build from, keeps status and evidence comments current, only touches your own tickets. |
-| **standup** | "standup", "daily status", "what did I do yesterday", or a pasted stand-up bot prompt | Drafts the stand-up (Yesterday, Today, Left, Blocked, Other) for the folder you work from: what you say first, then Claude sessions, git activity, uncommitted work, PRs and tracker tickets as evidence. It asks what the evidence can't tell (today's plan, whether a ticket is finished, new dates, meeting lengths) before drafting, then shows one plan: the answers plus the ticket changes that make the tracker match them. On your go it makes those changes (comments only from your own tracker account), re-reads the tracker, and only then hands over the answers to post, so a reviewer comparing the stand-up with the tracker finds nothing to send back. On "posted" it saves the approved text to `~/standups/YYYY-MM-DD.md` (+ `.json`) in your home folder, the one place for every report whichever repo you're in, which keeps the next day consistent. Drafts follow your own writing voice from `~/standups/voice.md` (built, when you agree, from messages you sent on your own chat account) so they don't read as machine-written. |
+| **standup** | "standup", "daily status", "what did I do yesterday", or a pasted stand-up bot prompt | Drafts the stand-up (Yesterday, Today, Left, Blocked, Other) for the folder you work from: what you say first, then Claude sessions, git activity, uncommitted work, PRs and tracker tickets as evidence. It asks what the evidence can't tell (today's plan, whether a ticket is finished, new dates, meeting lengths) before drafting, then shows one plan: the answers plus the ticket changes that make the tracker match them. On your go it makes those changes (comments only from your own tracker account), re-reads the tracker, and only then hands over the answers to post, so a reviewer comparing the stand-up with the tracker finds nothing to send back. On "posted" it saves the approved text to `~/standups/YYYY-MM-DD.md` (+ `.json`) in your home folder, the one place for every report whichever repo you're in, which keeps the next day consistent. Drafts follow your own writing voice from `~/standups/voice.md` (built, when you agree, from messages you sent on your own chat account) so they don't read as machine-written. On first use it sets up a private profile (`~/standups/profile.md`): who you are in each tool, how your team's stand-up works, and what your reviewer checks. Anything sent back is added there as a rule, so the same fix isn't needed twice. |
 | **cross-model** | only when you ask ("use cross-model", "research this with another model too"); never on its own | **Two-track research**: Claude subagents and a model from another family that this machine can reach (any CLI, API key or local router you've set up; the cheapest model it offers) research the same question independently, then Claude compares and consolidates. Falls back to Claude-only, and says so. |
 
-Progressive disclosure keeps it cheap: ~1.2k tokens always-on; each skill's full
+Progressive disclosure keeps it cheap: ~1.9k tokens always-on; each skill's full
 body loads only when it triggers.
 
 ### Session-start hook
@@ -104,26 +104,33 @@ frontmatter (`name`, `description`) + Markdown instructions — edit, reload, do
 `cross-model` keeps backend wiring in `references/backends.md` so adding a new
 provider doesn't touch the skill logic.
 
+After a change, run the eval cases (each run is a real Claude session and costs
+about $0.25 to $0.70):
+
+```bash
+claude plugin eval plugins/anvil --model claude-opus-5-6 --runs 3 -j 4 \
+  --ablation none --scaffold --allow-tools Write Edit --no-publish --judge-model claude-sonnet-5-6
+```
+
 ## Uninstall
 
 ```bash
 claude plugin uninstall anvil@mrerror-claude-skills
-claude plugin prune                 # remove now-unused auto-installed deps
 claude plugin marketplace remove mrerror-claude-skills
 ```
 
 ## Layout
 
 ```
-.claude-plugin/marketplace.json          # marketplace manifest + cross-marketplace allow-list
+.claude-plugin/marketplace.json          # marketplace manifest
 plugins/anvil/
-  .claude-plugin/plugin.json             # plugin manifest + dependencies
+  .claude-plugin/plugin.json             # plugin manifest
   hooks/                                 # session-start: machine rules + repo sync check
   skills/
     anvil/SKILL.md                       # workflow governor
     afk/SKILL.md                         # unattended mode
     mockups/SKILL.md                     # mock variants, in rounds
-    web-audit/SKILL.md                   # UI, UX, accessibility and SEO audit of web pages
+    web-audit/SKILL.md                   # UI and UX audit; other categories on request
     cross-model/SKILL.md                 # two-model research, only when asked
     cross-model/references/backends.md   # pluggable model backends
     ticket-update/SKILL.md               # tracker updates and ticket writing
@@ -133,6 +140,7 @@ plugins/anvil/
     standup/scripts/gather.py            # evidence gatherer (Python stdlib)
     standup/references/report-format.md  # questions, rules, sync check, example, log format
     standup/references/voice.md          # writing in the user's voice; building the guide
+    standup/references/profile.md        # one-time setup and the profile template
     standup/evals/                       # claude plugin eval cases
 tests/                                   # unit tests for gather.py and the hook (not shipped)
 ```

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: new-ticket-has-no-placeholder
+expected_outcome: |
+  Today's second item has no ticket. response.md drafts the new ticket with every field (estimate, due
+  date, parent, done-when) and asks to create it first. No answer line carries a placeholder id or the
+  words new ticket, because the user pastes answer blocks straight into the bot.

@@ -60,22 +60,25 @@ concepts this tracker can't hold natively.
 ## 3. Notes per tracker
 
 ### Linear (MCP)
-- The `save_*` tools create when you leave out `id`, and update when you pass
-  it. Send only the fields that change. For a long description, send a `patch`
+More than one Linear server exists, and their tools differ. Read the schemas
+you have before the first write.
+- **Ids or names.** Some servers accept `PROJ-123`, a team key or an email.
+  Others want the entity's id for the issue, assignee, parent and relations:
+  search for the entity first, then pass its id.
+- Send only the fields that change. For a long description, send a patch
   instead of the full body.
-- **`labels` replaces the whole label set.** Use `addLabels` and `removeLabels`
-  to change one label at a time.
-- Statuses and labels belong to the team. Call `list_issue_statuses` or
-  `list_issue_labels` before you set an unfamiliar one.
-- `get_issue` leaves out the discussion. Read comments with `list_comments`.
-- The tools accept readable references (`PROJ-123`, a team key, `"me"`, an
-  email), so you rarely need to look up ids first.
-- Lists come in pages. Follow the cursor while `hasNextPage` is true before you
-  conclude that no matching ticket exists.
+- **Labels:** use the add and remove operations. Where a plain `labels` field
+  sets the list, it replaces every label on the ticket.
+- Statuses and labels belong to the team. List them before you set an
+  unfamiliar one.
+- Reading an issue may leave out the discussion. Read its comments or activity
+  separately.
+- Lists come in pages. Follow them to the last page before you conclude that
+  no matching ticket exists.
 - The connection may be signed in as someone else (for example, the team lead
-  connected the workspace). Then "creator" is that person. Set the `assignee`
-  explicitly. When you study "their" tickets, filter out the ones made for you
-  (see calibrate.md).
+  connected the workspace). Then "creator" and `"me"` both mean that person.
+  Set the assignee, and filter, by the user's own id. When you study "their"
+  tickets, filter out the ones made for you (see calibrate.md).
 
 ### Jira (Atlassian MCP, `acli`, or `jira-cli`)
 - Find the cloud id or site first. Then search with JQL, for example

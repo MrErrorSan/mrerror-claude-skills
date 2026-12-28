@@ -67,11 +67,15 @@ per-tracker mechanics are in [references/trackers.md](references/trackers.md).
 
 **Decide:**
 
-- **One tracker has both a usage signal and a working tool:** use it, and say
-  so in one line.
+- **Exactly one tracker has both a usage signal and a working tool:** use it,
+  and say so in one line.
 - **Anything else:** ask the user with the options you found. That covers two
   candidates, a signal but no working tool, a tool but no signal, or nothing
-  at all.
+  at all. A second tracker is a candidate as soon as it has a working tool and
+  any usage signal, even a weak one. `ABC-123` ids next to `#41` references,
+  with both tools connected, is two candidates, however likely one looks. Ask
+  once, recommend the likelier one, draft the comment and the stand-up line
+  for it, and offer to save the answer in the profile so it isn't asked again.
 - **No tracker at all, or the user doesn't want one:** offer a local tracker:
   a `docs/tickets.md` file in the repo, holding the same tickets, fields and
   comments this skill describes. That way the work is still recorded, and it
@@ -129,7 +133,9 @@ changes are visible to the whole team and tedious to undo.
   related. Mention it in your reply and let the user decide.
 - **Always set the assignee explicitly.** The connector may be signed in as
   someone else, such as the team lead. The tracker will then show them as the
-  creator, which is fine, but the assignee must be the real owner.
+  creator, which is fine, but the assignee must be the real owner. For the
+  same reason, find the user's tickets by the user's own id, never by the
+  tool's "me".
 - **Never put secrets in a ticket.** That means no `.env` contents,
   credentials, tokens, customer data, or URLs with keys in them. Tickets are
   read widely and kept forever.
@@ -144,9 +150,10 @@ These are the defaults. The project rules or the profile can change them.
   during the week, and a big ticket hides drift until it is too late.
 - **Due date:** required on planned work. Space the dates across the week in
   build order, not all on the same day. Backlog that is in no plan gets an
-  estimate and "Done when" but no date, and gets a date when it is planned. If
-  the date depends on a plan that isn't written yet, set a placeholder and say
-  so in the ticket.
+  estimate and "Done when" but no date, and gets a date when it is planned.
+  When nobody gave a date, propose one and let the user's yes cover it. Don't
+  leave it to be set later. Dates must agree: a ticket is due on or after
+  everything it waits on, and on or before its parent.
 - **Parent and project:** the feature (or stream) parent, plus the project and
   milestone.
 - **Labels:** two or three. One is the area label (for example `AI/RAG`). One
@@ -284,7 +291,7 @@ changed. Then give a stand-up line for each ticket you worked on, ready to
 paste:
 
 ```
-<ID>, <what changed, concretely>, <time left>, <on track | at risk | blocked by X (who can help)>
+<ID>, <what changed, concretely>, <time left>, <on track | at risk | late>[, blocked by X (who can help)]
 PROJ-251, RIGHT and FULL joins refused, unit_ledger scoping next, 1 day left, on track
 ```
 

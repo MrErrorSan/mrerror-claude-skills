@@ -111,9 +111,12 @@ variant as the safe choice, the one closest to the app's current patterns.
   what reflows at phone width (390 px).
 - **Charts,** if any: inline SVG, labelled axes and units, one palette color
   per series. No 3-D, and no pie charts for comparisons.
-- **Avoid the template look:** no decorative gradients, no generic grids of
-  hero cards, no emoji as icons, and not the same font and accent in every
-  variant unless the app sets them.
+- **Avoid the template look.** Unless the app already uses them: no decorative
+  gradients, generic grids of hero cards, emoji as icons, cream or off-white
+  backgrounds, italic accent words in headlines, numbered "01 / 02 / 03"
+  section labels, monospace labels or pill-shaped buttons, and not the same
+  font and accent in every variant. When a round falls back on another stock
+  style, name it in `FLAWS.md` so the next round avoids it.
 
 ## What a good mock settles
 

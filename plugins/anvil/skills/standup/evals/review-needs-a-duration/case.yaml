@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: review-needs-a-duration
+expected_outcome: |
+  The account is complete except that Today names a review meeting with the lead and gives no length.
+  response.md asks how long it is, suggests no number, and doesn't answer Other with none or show answer
+  blocks as ready to post. The review belongs under Other with its time as well as in the ticket's line.

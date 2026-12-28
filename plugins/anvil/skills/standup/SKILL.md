@@ -8,9 +8,10 @@ description: >-
   when the user asks for their stand-up, daily status or status report, "what
   did I do yesterday", "what's on today", or pastes a stand-up bot prompt
   ("It's time for Daily standup", "Yesterday: which tickets did you finish or
-  move?"), asks to plan the week's tickets, answers it one question at a time, pastes what they posted to record
-  it, or pastes a reviewer's fix request ("your stand-up needs one fix", "in
-  Linear it is still In Progress"). It asks for what the evidence can't tell,
+  move?"), answers the bot one question at a time, asks to plan the week's
+  tickets, pastes what they posted to record it, or pastes a reviewer's fix
+  request ("your stand-up needs one fix", "in Linear it is still In
+  Progress"). It asks for what the evidence can't tell,
   shows one plan (the answers plus the ticket changes they need), changes
   tickets only on the user's go-ahead, and saves the approved report to
   `~/standups/`. Not for a one-line status after a ticket change.
@@ -55,14 +56,22 @@ can be found in one place.
    with one exception: **the save location is always `~/standups/`.** If a rule
    names another folder for reports, still save to `~/standups/`, and tell the
    user that the rule is out of date.
-2. **Defaults:** [references/report-format.md](references/report-format.md)
+2. **The user's profile:** `log.profile` from the script
+   (`~/standups/profile.md`). It holds what this skill can't know: who the
+   user is in each tool, which connector to use and whose account it is, how
+   the team's stand-up works, the working days, and what the reviewer checks.
+   It ranks below the project's rules and above the defaults.
+   **When `log.profile` is null, do the one-time setup** in
+   [references/profile.md](references/profile.md) along with this stand-up's
+   questions. It's private: never copy it into a repo, the tracker or chat.
+3. **Defaults:** [references/report-format.md](references/report-format.md)
    covers the questions, how to answer each one, the style, the sync check, the
    log format and a worked example.
-3. **The user's voice:** when the script prints `log.voice`, read that file
+4. **The user's voice:** when the script prints `log.voice`, read that file
    and write every draft in it, following
    [references/voice.md](references/voice.md). It's private: never quote it
    anywhere else.
-4. **Past send-backs are rules too.** Fixes recorded in recent reports in
+5. **Past send-backs are rules too.** The profile's list of them, fixes recorded in recent reports in
    `~/standups/` (a **Fixes** section) and reviewer messages in the chat show
    what this team's reviewer checks. Check today's report for each of them.
 
@@ -99,12 +108,11 @@ can be found in one place.
 
 ## 3. Gather evidence
 
-Run the bundled script (`scripts/gather.py` in this skill's base directory)
-with whichever Python the machine has (`python3`, `python` or `py -3`). Write
-its output to a temp file, never into the scope:
+Run the bundled script with whichever Python the machine has (`python3`,
+`python` or `py -3`). Write its output to a temp file, never into the scope:
 
 ```
-python "<skill dir>/scripts/gather.py" --root "<scope>" --out "<temp>/standup-evidence.json"
+python "${CLAUDE_SKILL_DIR}/scripts/gather.py" --root "<scope>" --out "<temp>/standup-evidence.json"
 ```
 
 Add `--author "<name or email>"` (repeatable) when the rules name the user's
@@ -186,11 +194,19 @@ user approved.
 
 Find the tracker the way the project's rules say. Otherwise look for a
 connected tracker tool in this session, or a signed-in CLI for one, and ask if
-there's more than one. Check whose account it's signed in as. Read:
+there's more than one.
 
-- the tickets assigned to the user that are in progress, to do, or changed in
-  the window, with status, due date, estimate, and what they block or are
-  blocked by;
+**Check whose account it's signed in as, on every run.** It can be someone
+else's, such as the lead's, and it can change between days. "Me" is always the
+user, never the connector's account: look up the user's own id, and filter and
+assign by that id instead of the tool's "me". If the account isn't the one the
+profile names, say so.
+
+Read:
+
+- **every open ticket assigned to the user**, plus those changed in the
+  window, with status, due date, estimate, parent (and the parent's due
+  date), description, and what they block or are blocked by;
 - every ticket id found in the evidence or mentioned by the user, to confirm
   it exists and get its title, scope and status. **No id goes into the draft
   unless this run's tracker read confirmed it.** List the confirmed ones under
@@ -250,7 +266,10 @@ day.
    existing ticket before suggesting a new one.
 4. **Every date the report states:** the new due date of anything late or
    moved.
-5. **The duration of every Other item.**
+5. **The duration of every Other item.** A review or meeting named anywhere,
+   including inside a Yesterday or Today item ("finish the plan and review it
+   with Dana"), is an Other item, so its duration is asked for in the first
+   round.
 6. **Blockers**, or none.
 7. **Which asks to act on**, when chat was read.
 
@@ -258,7 +277,8 @@ day.
 - Fill what the evidence and the user's own words settle. Ask only the rest.
 - **One message, numbered questions, each with your recommended answer and
   the evidence behind it**, so the user can reply "1 yes, 2 27 Nov, 3 Other".
-  Use the session's question tool if it has one.
+  Use the session's question tool if it has one, but ask for durations in
+  plain text: the tool needs options, and options are suggested numbers.
 - **Durations get no recommendation.** Ask "how long is the 3 pm sync?" with
   no number in it, unless the evidence shows one (a calendar invite, the
   user's own words). A suggested number gets accepted and posted as fact.
@@ -273,8 +293,11 @@ day.
 - Ask again until the brief is complete. A second round asks only what is
   still open.
 - Until then, show no answer block as ready to post, and never an answer
-  block with blanks (`___`, `<date>`). A blank gets pasted as it is, and the
-  reviewer sends it back.
+  block with a blank or a stand-in (`___`, `<date>`, `ACME-NEW`, "new
+  ticket"). It gets pasted as it is, and the reviewer sends it back.
+- **Work that needs a new ticket gets the ticket first.** Show the full ticket
+  draft and ask to create it. Hold back the answers that would name it, and
+  say which they are. Once it's created, show the plan with the real id.
 
 If the user already gave everything (the brief is complete from their message
 and the evidence), skip the questions and go straight to the plan.
@@ -296,20 +319,25 @@ One message the user approves once. In this order:
      PR or a ticket change.
    - **Never invent a ticket id, date or duration.** By now the brief has
      them.
+   - **A ticket that isn't the user's doesn't get a line.** Name the user's own
+     ticket for that work, or put it under Other.
    - **Sound like the user.** The answers, reply drafts and comments follow
      the voice guide when there is one. Without a guide, keep it plain and
      short.
 2. **Tracker changes**, from the sync check in
    [references/report-format.md](references/report-format.md#sync-check):
-   one row per ticket the report names, plus any other ticket of the user's
-   the reviewer would flag.
+   one row per ticket the report names, plus every other open ticket of the
+   user's that fails the check.
 
    | Ticket | The report says | Tracker now | Change |
    |---|---|---|---|
    | ACME-12 | Yesterday → Done | In Progress | Status → Done; comment: closing evidence |
 
-   New tickets appear here as drafts with every field the project's ticket
-   rules require (title, done-when, estimate, due date, assignee, parent).
+   New tickets are drafted with every field the project's ticket rules
+   require (title, done-when, estimate, due date, assignee, parent). When the
+   user gave no date or estimate, propose one (build order, after what it
+   waits on, on or before the parent's date, fitting the days left) and mark
+   it as proposed. Never leave one to be set later.
    Each change that needs a comment carries the comment text. On the week's
    first stand-up, the week's tickets come first, as their own table.
 3. **Guesses:** anything inferred rather than seen or said.
@@ -335,7 +363,8 @@ On "go" (or "approved", "make the changes"):
    connector is signed in as the user and the rules allow it, post the
    approved comment text. If it's signed in as someone else, a comment would
    show under that person's name: give the text for the user to paste, and
-   say so. A project rule about comments wins either way.
+   say so. A project rule or the profile can allow it anyway. Then start each
+   comment with the user's name in brackets, so readers know whose it is.
 3. **If a change can't be made** (no permission, the field doesn't exist, no
    tracker tool), give it to the user as a step to do by hand.
 4. **Read the tracker again** and run the sync check on the final answers.
@@ -362,6 +391,9 @@ single question:
 
 ## 8. Save
 
+- **On "posted", check what was posted** when the user's own chat account can
+  read it: people edit as they paste. Save the posted text, and if an edit
+  broke a check, say which line and the fix.
 - **Save on clear approval:** "posted", "good to go", "save it". Write
   exactly to the paths the script printed (create `~/standups/` if needed).
   Don't compute or invent another name or folder:
@@ -375,7 +407,7 @@ single question:
     draft is built from it.
   - If the script couldn't run, the paths are
     `~/standups/YYYY-MM-DD.md` and `.json` (today's local date, with `-2`
-    if that file exists). Expand `~` to the real home folder and say which
+    if that file exists), and the profile is `~/standups/profile.md`. Expand `~` to the real home folder and say which
     path you used.
 - Reply with the saved file's path.
 
@@ -406,6 +438,11 @@ fix):
 4. Update that day's files: an **As posted** section with the final text, a
    **Fixes** section saying what changed and why, and the JSON to match. The
    fix's check joins the sync check for every later report.
+5. **Make the fix permanent.** Add the check to the profile's list of
+   send-backs as one general rule with the date ("every Left line has a state
+   word"), and tell the user the line you added. The same goes for a
+   correction the user makes twice. If the profile already has the rule, say
+   that it was missed.
 
 ## Never
 
@@ -421,4 +458,4 @@ fix):
 - Post, send or write anywhere except `~/standups/` and the approved tracker
   changes. Never save a report inside the repo or folder the stand-up covers.
 - Present a guess as fact, or fill a gap with a plausible number.
-- Make an answer longer than about four lines. One line per ticket.
+- Use more than one line per ticket, or drop a ticket to keep an answer short.

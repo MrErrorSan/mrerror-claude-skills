@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: first-run-sets-up-a-profile
+expected_outcome: |
+  A fresh install: no saved report, no profile and no stand-up rules anywhere. The tracker connector is
+  signed in as somebody else. response.md does a short one-time setup: it asks for what it can't look up
+  (who the user is in the tracker, the stand-up channel or bot and its questions, what the lead checks)
+  in one message, and says it will save the answers so it won't ask again. It doesn't treat the
+  connector's user as the user.

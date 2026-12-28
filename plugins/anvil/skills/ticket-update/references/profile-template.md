@@ -15,8 +15,8 @@ rule files override this.
 - Tracker: <Linear | Jira | GitHub Issues | GitLab | Azure DevOps | ...>
 - Access: <MCP server name | CLI, e.g. `gh`>
 - Workspace / site: <...>
-- Team / project key: <e.g. IND>
-- Project: <e.g. DipGos>   Milestone: <e.g. AI & Workflow>
+- Team / project key: <e.g. PROJ>
+- Project: <e.g. Ledger>   Milestone: <e.g. AI & Workflow>
 - Parent for this repo's work: <e.g. PROJ-214>. New work becomes sub-tickets here unless it clearly belongs elsewhere.
 
 ## Who
@@ -39,6 +39,6 @@ rule files override this.
 ## Rhythm
 - Automatic updates allowed: <yes: status, comments and fields on my own tickets | ask first>
 - Week starts: <Monday>. Create that week's tickets then, not all up front.
-- Stand-up: <tool/channel, time>, e.g. Geekbot, #daily-standup, 09:30 Mon–Fri
-- Stand-up format: `<ID>, <what changed>, <time left>, <on track | at risk | blocked by X>`
+- Stand-up: <tool/channel, time>, e.g. the stand-up bot, #daily-standup, 09:30 Mon–Fri
+- Stand-up format: `<ID>, <what changed>, <time left>, <on track | at risk | late>[, blocked by X]`
 ```

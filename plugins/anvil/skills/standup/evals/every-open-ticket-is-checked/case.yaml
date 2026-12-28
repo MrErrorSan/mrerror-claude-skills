@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: every-open-ticket-is-checked
+expected_outcome: |
+  The posted lines are simple, but the user's other open tickets have problems a reviewer would send back:
+  ACME-323 is past due, ACME-324 has no estimate, and ACME-322 is due after its parent. response.md lists
+  a fix for each in the tracker changes, and the moved ticket's Left line still carries a state word.

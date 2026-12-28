@@ -17,7 +17,8 @@ or order wins.
 - One bullet per ticket: `ID → <status now>: <what changed>`.
 - Name the outcome, not the activity: approved, done, reviewed, sent back for
   rework, handed over. "Worked on X" is not an outcome.
-- A meeting that decided something (approval, rework) is that ticket's line.
+- A meeting that decided something (approval, rework) is that ticket's line
+  here, and the meeting itself also goes under Other with its time.
 - No tracker: one bullet per outcome ("Finished the importer: CSV and JSON
   both load, and bad rows are reported").
 
@@ -29,17 +30,23 @@ or order wins.
 
 **Left**
 - One bullet per in-progress ticket:
-  `ID: <n> day(s) left (due <date>), on track | at risk | late`, plus a few
-  words of why when it isn't on track.
-- Days left are working days from today to the due date. Due today = 0.
-- **On track:** will finish by the due date.
+  `ID: <n> day(s) left (due <date>), <on track | at risk | late>: <why>`.
+  The state word is required on every line, in those exact words, right after
+  the date. The reason follows it, when there is one.
+- "Moved" is a reason, never a state:
+  `ACME-52: 8 days left (due 30 Mar), on track: moved from 18 Mar, the vendor's files came late.`
+- Days left are working days from today to the due date, by the working days
+  and holidays in the profile (Mon–Fri without one). Due today = 0.
+- **On track:** will finish by the due date. A ticket moved before its old
+  date passed is judged against the new date.
 - **At risk:** can still make it, but only if a named thing happens (an
   approval, a reply).
-- **Late:** past the due date, or moved and can no longer be met. Give the
-  new date.
+- **Late:** the due date in the tracker has already passed, or it can no longer
+  be met. Give the new date: `2 days left (due 11 Mar), late: moved from 6 Mar,
+  <why>`. It stays late in the report that announces the new date. Later
+  reports judge it against that date.
 - Tickets moved because today's focus changed go here, with their new date.
-  "Moved" never stands alone: the line says to when, and the tracker's due
-  date says the same.
+  The tracker's due date says the same.
 - A ticket whose scope grew isn't late. Say what was added: "2 days left (due
   27 Nov), on track: paid runs added to it."
 - Finished work never goes here, even when the tracker was behind on it. It's
@@ -52,16 +59,17 @@ or order wins.
 - Waiting for a scheduled approval is not a blocker.
 
 **Other**
-- Only reviews (with PR numbers), mentoring or meetings not already reported
-  under Yesterday, each with its duration. These are never tickets of their
-  own, even when the user asks for tickets for "all of it".
+- Every review (with PR numbers), mentoring session and meeting, each with its
+  duration: `Review meeting with Dana on the import plan (20 min).` That
+  includes one a Yesterday or Today line mentions. These are never tickets of
+  their own, even when the user asks for tickets for "all of it".
 - Admin work with no ticket is left out when the team tracks work in tickets.
-- Unknown duration: ask. Nothing left: **No**.
+- Unknown duration: ask. **No** only when no line names a review or meeting.
 
 ## Style
 
-- Bold question headers, `•` bullets, one line per bullet, about four lines
-  per answer at most.
+- Bold question headers, `•` bullets, one line per bullet and one bullet per
+  ticket, however many tickets there are.
 - Plain words. No file paths, branch names, internal jargon or tool names.
 - Lines are about the work, never about the tracker: no "tracker updated",
   "caught up in Linear" or "status fixed". The tracker shows that, and a line
@@ -76,7 +84,8 @@ or order wins.
   ([voice.md](voice.md)) when there is one. Under about 20 words per line. No
   stacked achievements, adjective triplets, em dashes or words they never use.
 - Use ticket ids when the team's stand-up asks for them.
-- Never invent an id, date or duration. Write `XXX-___` and say so.
+- Never invent an id, date or duration, and never write a stand-in for one.
+  Ask, or create the ticket first (SKILL.md step 5).
 
 ## Sync check
 
@@ -94,14 +103,22 @@ failed row becomes a tracker change in the plan, or a question.
 | Left `late` or `moved to D` | due date D, and a comment saying why it slipped or moved |
 | Anything named | the fields the project's ticket rules require (estimate, due date, assignee, parent) |
 
-Then check the tickets the report doesn't name but a reviewer would see:
+Then check **every open ticket assigned to the user**, named in the report or
+not:
 
 - **In progress and assigned to the user, but missing from Left** (Left asks
   for every ticket in progress): add it to Left, or change its status.
 - **Past its due date and not done**: it's late. Move the date with a comment,
   or close it if the work is finished.
+- **Missing a required field** (estimate, due date, parent), or over the size
+  limit without a split. This covers the children and parents of tickets the
+  report names, and tickets just moved under a new parent.
 - **Due before a ticket it waits on**: the date can't be met. Move it, or put
   it under Left as at risk with the reason.
+- **Due after its parent**: move one of the two. When the parent isn't the
+  user's, say who owns it and let the user decide.
+- **A description that contradicts the fields** ("no due date yet" on a ticket
+  that has one): fix the description.
 - **"On track" with 0 days left and clear work remaining**: ask whether it
   really finishes today.
 - **A parent marked done while its children are open**, or the other way
@@ -109,6 +126,14 @@ Then check the tickets the report doesn't name but a reviewer would see:
 - **When the rules plan tickets weekly:** this week's work all has tickets of
   at most 3 days (or the rules' limit), and the estimates due this week fit
   the working days left. Otherwise the week plan comes first.
+
+When a date the user gives breaks one of these, use it, say which ticket now
+conflicts, and propose the fix. A conflict the user chooses to leave open is
+noted in the saved report, and isn't raised again until something changes.
+
+Last, read the answers once as the reviewer would: each Left line has its state
+word, each id is real and the user's, and each review or meeting named is under
+Other with a time.
 
 A row passes only on this run's tracker read, never on what the tracker
 showed earlier, or what the user said they'd change.
